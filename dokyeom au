@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chat AU — Dokyeom</title>
+  <style>
+    :root {
+      --bg-app: #0b141a;
+      --header-bg: #202c33;
+      --chat-bg: #111b21;
+      --them-bubble: #202c33;
+      --me-bubble: #005c4b;
+      --text-main: #e9edef;
+      --text-muted: #8696a0;
+      --accent: #00a884;
+      --border: #2a3942;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg-app);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .phone-frame {
+      width: 100%;
+      max-width: 440px;
+      height: 100vh;
+      max-height: 880px;
+      background: var(--chat-bg);
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .chat-header {
+      background: var(--header-bg);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      z-index: 2;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #374151;
+      flex-shrink: 0;
+    }
+
+    .contact-info h1 {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .contact-info p {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .reset-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .reset-btn:hover {
+      color: var(--text-main);
+      border-color: var(--text-muted);
+    }
+
+    .chat-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 12px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0);
+      background-size: 18px 18px;
+    }
+
+    .bubble {
+      max-width: 78%;
+      padding: 8px 10px 6px;
+      border-radius: 8px;
+      font-size: 14.5px;
+      line-height: 1.42;
+      position: relative;
+      word-wrap: break-word;
+      animation: popIn 0.18s ease-out;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .bubble.them {
+      align-self: flex-start;
+      background: var(--them-bubble);
+      border-top-left-radius: 2px;
+    }
+
+    .bubble.me {
+      align-self: flex-end;
+      background: var(--me-bubble);
+      border-top-right-radius: 2px;
+    }
+
+    .bubble img {
+      display: block;
+      width: 100%;
+      max-width: 240px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+    }
+
+    .msg-caption {
+      font-size: 13.5px;
+      margin-top: 2px;
+    }
+
+    .msg-time {
+      display: block;
+      text-align: right;
+      font-size: 10.5px;
+      color: rgba(233, 237, 239, 0.6);
+      margin-top: 3px;
+    }
+
+    .typing {
+      align-self: flex-start;
+      background: var(--them-bubble);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-style: italic;
+      padding: 7px 12px;
+      border-radius: 8px;
+      display: none;
+    }
+
+    .choices-panel {
+      background: var(--header-bg);
+      border-top: 1px solid var(--border);
+      padding: 10px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      background: #2a3942;
+      color: var(--text-main);
+      border: 1px solid #3b4a54;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .choice-btn:hover {
+      background: #32444f;
+      border-color: var(--accent);
+    }
+
+    .ending-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 4px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <header class="chat-header">
+      <div class="header-left">
+        <img
+          id="contactAvatar"
+          class="avatar"
+          src="https://placehold.co/100x100/202c33/e9edef?text=DK"
+          alt="Foto profil Dokyeom"
+        />
+        <div class="contact-info">
+          <h1 id="contactName">Dokyeom</h1>
+          <p id="contactStatus">Online • Singer Day</p>
+        </div>
+      </div>
+      <button class="reset-btn" id="resetBtn" type="button">Ulangi</button>
+    </header>
+
+    <main class="chat-body" id="chatBody">
+      <div class="typing" id="typingIndicator">Dokyeom sedang mengetik...</div>
+    </main>
+
+    <section class="choices-panel" id="choicesPanel"></section>
+  </div>
+
+  <script>
+    const CHARACTER_CONFIG = {
+      name: "Dokyeom",
+      status: "Online • In Studio",
+      avatar: "https://placehold.co/100x100/202c33/e9edef?text=DK"
+    };
+
+    const STORY_NODES = {
+      start: {
+        messages: [
+          { from: "them", text: "Baru beres vocal warm-up nih. Suara pagi ini lumayan enteng.", time: "10:15" },
+          { from: "them", text: "Hari ini jadwalnya padat banget: latihan koreo siang, terus masuk booth rekaman sore.", time: "10:16" }
+        ],
+        choices: [
+          { text: "Semangat ya! Udah sarapan atau minum anget?", next: "check_meal" },
+          { text: "Ada bagian lagu yang paling bikin kamu deg-degan hari ini?", next: "ask_song" }
+        ]
+      },
+
+      check_meal: {
+        messages: [
+          { from: "me", text: "Semangat ya! Udah sarapan atau minum anget?", time: "10:17" },
+          { from: "them", text: "Udah dong, air anget + teh madu aman di meja.", time: "10:18" },
+          { from: "them", text: "Habis ini mau run-through koreo dua kali sebelum break makan siang.", time: "10:18" }
+        ],
+        choices: [
+          { text: "Jangan dipaksa loncat terlalu tinggi dulu, pemanasan dulu ya.", next: "after_choreo" },
+          { text: "Nanti kabarin kalau udah masuk studio rekaman!", next: "to_studio" }
+        ]
+      },
+
+      ask_song: {
+        messages: [
+          { from: "me", text: "Ada bagian lagu yang paling bikin kamu deg-degan hari ini?", time: "10:17" },
+          { from: "them", text: "Bridge di lagu kedua sih. Nada tingginya lumayan nantang, tapi enak kalau pas.", time: "10:18" },
+          { from: "them", text: "Aku lagi nyoba bikin feel-nya lebih lepas, nggak terlalu kaku.", time: "10:19" }
+        ],
+        choices: [
+          { text: "Yakin sih bakal dapet banget feel-nya. Percaya diri aja!", next: "after_choreo" },
+          { text: "Udah ngambil berapa kali take buat bagian itu?", next: "to_studio" }
+        ]
+      },
+
+      after_choreo: {
+        messages: [
+          { from: "me", text: "Jangan dipaksa loncat terlalu tinggi dulu, pemanasan dulu ya.", time: "12:40" },
+          {
+            from: "them",
+            type: "image",
+            imageUrl: "https://placehold.co/400x240/182229/e9edef?text=Practice+Room+%26+Water+Bottle",
+            caption: "Barusan kelar koreo! Keringetan parah tapi seru.",
+            time: "13:05"
+          },
+          { from: "them", text: "Sekarang mau makan dulu biar ada tenaga buat rekaman jam 3.", time: "13:06" }
+        ],
+        choices: [
+          { text: "Makan yang banyak, terus istirahat bentar sebelum rekaman.", next: "ending_chill" },
+          { text: "Kabarin lagi pas udah beres take rekaman ya.", next: "to_studio" }
+        ]
+      },
+
+      to_studio: {
+        messages: [
+          { from: "me", text: "Kabarin lagi pas udah beres take rekaman ya.", time: "16:20" },
+          {
+            from: "them",
+            type: "image",
+            imageUrl: "https://placehold.co/400x240/182229/e9edef?text=Recording+Booth+Lights",
+            caption: "Barusan keluar dari booth. Take terakhir akhirnya OK!",
+            time: "18:45"
+          },
+          { from: "them", text: "Lega banget rasanya kalau udah dapet bagian yang dimau.", time: "18:46" }
+        ],
+        choices: [
+          { text: "Keren! Pulang ke rumah langsung istirahat ya malam ini.", next: "ending_chill" },
+          { text: "Rayain pakai makanan enak dulu nggak sih?", next: "ending_treat" }
+        ]
+      },
+
+      ending_chill: {
+        messages: [
+          { from: "me", text: "Pulang ke rumah langsung istirahat ya malam ini.", time: "19:10" },
+          { from: "them", text: "Siap. Mau mandi air anget, dengerin musik pelan, terus tidur cepet. Makasih udah nemenin ngobrol hari ini!", time: "19:12" }
+        ],
+        choices: []
+      },
+
+      ending_treat: {
+        messages: [
+          { from: "me", text: "Rayain pakai makanan enak dulu nggak sih?", time: "19:10" },
+          { from: "them", text: "Setuju banget haha. Besok baru lanjut lagi, malam ini waktunya santai dulu!", time: "19:11" }
+        ],
+        choices: []
+      }
+    };
+
+    const chatBody = document.getElementById("chatBody");
+    const choicesPanel = document.getElementById("choicesPanel");
+    const typingIndicator = document.getElementById("typingIndicator");
+    const resetBtn = document.getElementById("resetBtn");
+
+    document.getElementById("contactName").textContent = CHARACTER_CONFIG.name;
+    document.getElementById("contactStatus").textContent = CHARACTER_CONFIG.status;
+    document.getElementById("contactAvatar").src = CHARACTER_CONFIG.avatar;
+
+    const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    function scrollToBottom() {
+      chatBody.scrollTop = chatBody.scrollHeight;
+    }
+
+    function appendMessage(msg) {
+      const bubble = document.createElement("div");
+      bubble.className = `bubble ${msg.from === "me" ? "me" : "them"}`;
+
+      if (msg.type === "image" && msg.imageUrl) {
+        const img = document.createElement("img");
+        img.src = msg.imageUrl;
+        img.alt = msg.caption || "Foto dalam chat";
+        bubble.appendChild(img);
+
+        if (msg.caption) {
+          const cap = document.createElement("div");
+          cap.className = "msg-caption";
+          cap.textContent = msg.caption;
+          bubble.appendChild(cap);
+        }
+      } else {
+        bubble.textContent = msg.text || "";
+      }
+
+      if (msg.time) {
+        const timeEl = document.createElement("span");
+        timeEl.className = "msg-time";
+        timeEl.textContent = msg.time;
+        bubble.appendChild(timeEl);
+      }
+
+      chatBody.insertBefore(bubble, typingIndicator);
+      scrollToBottom();
+    }
+
+    function renderChoices(choices) {
+      choicesPanel.innerHTML = "";
+      if (!choices || choices.length === 0) {
+        const endEl = document.createElement("div");
+        endEl.className = "ending-note";
+        endEl.textContent = "— Selesai — Klik 'Ulangi' untuk coba rute lain.";
+        choicesPanel.appendChild(endEl);
+        return;
+      }
+
+      choices.forEach((choice) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-btn";
+        btn.textContent = choice.text;
+        btn.addEventListener("click", () => {
+          choicesPanel.innerHTML = "";
+          playNode(choice.next);
+        });
+        choicesPanel.appendChild(btn);
+      });
+    }
+
+    let playSession = 0;
+
+    async function playNode(nodeKey) {
+      const sessionId = ++playSession;
+      const node = STORY_NODES[nodeKey];
+      if (!node) return;
+
+      for (const msg of node.messages || []) {
+        if (sessionId !== playSession) return;
+
+        if (msg.from === "them") {
+          typingIndicator.style.display = "block";
+          scrollToBottom();
+          await sleep(650);
+          if (sessionId !== playSession) return;
+          typingIndicator.style.display = "none";
+        } else {
+          await sleep(180);
+          if (sessionId !== playSession) return;
+        }
+
+        appendMessage(msg);
+      }
+
+      if (sessionId === playSession) {
+        renderChoices(node.choices);
+      }
+    }
+
+    function resetChat() {
+      playSession++;
+      Array.from(chatBody.querySelectorAll(".bubble")).forEach((el) => el.remove());
+      typingIndicator.style.display = "none";
+      choicesPanel.innerHTML = "";
+      playNode("start");
+    }
+
+    resetBtn.addEventListener("click", resetChat);
+    playNode("start");
+  </script>
+</body>
+</html>
